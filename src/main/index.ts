@@ -1,5 +1,7 @@
 /* eslint-disable no-shadow */
 import { app, ipcMain, globalShortcut, desktopCapturer } from "electron";
+import fs from 'fs';
+import path from 'path';
 import { electronApp, optimizer } from "@electron-toolkit/utils";
 import { WindowManager } from "./window-manager";
 import { MenuManager } from "./menu-manager";
@@ -70,6 +72,18 @@ function setupIPC(): void {
   ipcMain.handle('get-screen-capture', async () => {
     const sources = await desktopCapturer.getSources({ types: ['screen'] });
     return sources[0].id;
+  });
+
+  // 读取config.json文件
+  ipcMain.handle('read-config', () => {
+    try {
+      const configPath = path.join(app.getAppPath(), 'config.json');
+      const configContent = fs.readFileSync(configPath, 'utf8');
+      return JSON.parse(configContent);
+    } catch (error) {
+      console.error('Error reading config.json:', error);
+      return null;
+    }
   });
 }
 
